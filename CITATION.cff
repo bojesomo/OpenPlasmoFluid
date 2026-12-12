@@ -5,7 +5,7 @@ version: 0.7.0
 date-released: "2026-12-12"
 license: Apache-2.0
 repository-code: "https://github.com/bojesomo/OpenPlasmoFluid"
-# doi: add the Zenodo concept DOI here after archiving
+doi: "10.5281/zenodo.25124582"
 authors:
   - family-names: Bojesomo
     given-names: Alabi
