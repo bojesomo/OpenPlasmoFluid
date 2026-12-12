@@ -37,4 +37,4 @@ the particles (not useful heat).
 Idealised model (no aggregation, no shape dispersion beyond the size quadrature, normal incidence, no
 interface roughness). Plates and rods are bounded to a 2.5 nm minimum semi-axis; designs with semi-axes
 below ~5 nm rely on bulk optical constants with a size-damping correction and are flagged
-`idealised=True`. Drude parameters of ITO, ATO, Cs_xWO3 and LaB6 are representative literature values.
+`idealised=True`. Drude parameters of ITO, ATO, Cs_xWO3 and Cu2-xS are representative literature values.
