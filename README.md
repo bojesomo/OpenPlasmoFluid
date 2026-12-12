@@ -99,7 +99,7 @@ by re-simulation. See `baselines/README.md`.
 | `evaluate/` | re-simulation scoring and leaderboards |
 | `loaders/` | NumPy and PyTorch loaders |
 | `experiments/` | runner, report, verification, tuning, measured-colloid comparison, configs |
-| `docs/` | datasheet (schema, licences) and optical-constant provenance |
+| `docs/` | datasheet (schema, licences), optical-constant provenance, and the laboratory manual for validating the model against measured nanofluids (`lab_manual.md`) |
 | `scripts/reproduce.sh` | clean-install reproduction |
 | `tests/` | unit and pipeline tests |
 
