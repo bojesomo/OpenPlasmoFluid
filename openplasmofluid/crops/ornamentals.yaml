@@ -1,0 +1,18 @@
+# Literature-informed profile for compact potted ornamentals (e.g. chrysanthemum). v0.7, for benchmark task T3.
+# BENCHMARK SETTINGS derived from the cited evidence, not agronomic recommendations; to be confirmed by the
+# horticulture co-author. Here far-red removal is DESIRED: it replaces chemical growth regulators for height control.
+crop_group: ornamentals
+solar_spectrum: AM1.5G
+constraints:
+  T_PAR_min: 0.70         # photoselective films used for height control transmitted about 75% of PPF
+  T_ePAR_min: null
+  R_FR_min: 2.0           # films raising R:FR to about 2.2 reduced chrysanthemum height by about 20%
+  R_FR_max: null
+  blue_frac_min: 0.15
+  T_UVA_max: null
+score_weights:
+  T_PAR: 1.0
+  absorbed_particles_NIR_W: 1.0
+sources:
+  - "Li S, Rajapakse NC, Young RE, Oi R (2000) Growth responses of chrysanthemum and bell pepper transplants to photoselective plastic films, Sci. Hortic. 84:215-225 (R:FR 2.2 film: about 20% height reduction in chrysanthemum)"
+  - "Rajapakse NC, Cerny T, Li S, Oi R, Acta Hortic. 559 (FR-absorbing films reduce height across species)"

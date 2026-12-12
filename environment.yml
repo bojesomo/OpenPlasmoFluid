@@ -1,0 +1,10 @@
+# conda env create -f environment.yml && conda activate openplasmofluid
+name: openplasmofluid
+channels: [conda-forge]
+dependencies:
+  - python=3.13
+  - pip
+  - gfortran            # only for the optional pytmatrix T-matrix check
+  - pip:
+      - -r requirements-lock.txt
+      - -e .

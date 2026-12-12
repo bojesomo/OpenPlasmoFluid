@@ -1,0 +1,9 @@
+family: F3B
+tier: adding_doubling        # stage-3 label tier
+solar: AM1.5G
+size_quadrature_nodes: 1
+splits:                      # official seeds: one shard per seed
+  train: {seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], n_per_shard: 5000}
+  val:   {seeds: [100, 101], n_per_shard: 5000}
+  test:  {seeds: [200, 201], n_per_shard: 5000}
+out_dir: data/F3B

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openplasmofluid"
+version = "0.7.0"
+description = "Forward model for plasmonic nanofluid spectral filters in greenhouses (OpenPlasmoFluid benchmark, v0)"
+requires-python = ">=3.10"
+license = {text = "Apache-2.0"}
+dependencies = ["numpy>=1.26", "scipy", "pyyaml", "miepython>=3.0", "iadpython>=0.5", "pvlib>=0.11", "scikit-learn>=1.3"]
+
+[project.optional-dependencies]
+dev = ["pytest", "matplotlib"]
+# PyTorch backend for the learned baselines (GPU), the differentiable forward model
+# (openplasmofluid.diff, baselines/physics_torch) and BoTorch for baselines/bo
+torch = ["torch>=2.2", "botorch>=0.12"]
+# v0.7 global-search baselines (baselines/evo) and the optional spheroid T-matrix check
+evo = ["cma>=3.3", "pymoo>=0.6"]
+tmatrix = ["pytmatrix"]
+all = ["torch>=2.2", "botorch>=0.12", "cma>=3.3", "pymoo>=0.6", "matplotlib", "pytest"]
+
+[tool.setuptools.packages.find]
+include = ["openplasmofluid*"]
+
+[tool.setuptools.package-data]
+"openplasmofluid.materials" = ["tables/*.yml"]
+"openplasmofluid.crops" = ["*.yaml"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

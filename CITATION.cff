@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use OpenPlasmoFluid, please cite the software and the accompanying article."
+title: "OpenPlasmoFluid: an open benchmark for the inverse design of plasmonic nanofluid spectral filters"
+version: 0.7.0
+date-released: "2026-12-12"
+license: Apache-2.0
+repository-code: "https://github.com/bojesomo/OpenPlasmoFluid"
+# doi: add the Zenodo concept DOI here after archiving
+authors:
+  - family-names: Bojesomo
+    given-names: Alabi
+  - family-names: Said
+    given-names: Zafar
+keywords: [inverse design, plasmonic nanofluids, spectral splitting, greenhouse, benchmark, differentiable physics]

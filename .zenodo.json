@@ -1,0 +1,12 @@
+{
+  "title": "OpenPlasmoFluid 0.7.0: code, datasets and results of the plasmonic nanofluid inverse-design benchmark",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "creators": [
+    {"name": "Bojesomo, Alabi"},
+    {"name": "Said, Zafar"}
+  ],
+  "keywords": ["inverse design", "plasmonic nanofluids", "benchmark", "spectral splitting", "greenhouse"],
+  "description": "Source code (git commit recorded in manifest.json), the five design-family datasets (train, test and hold-out shards), task files, per-run proposals, per-target scores, leaderboards and the verification record of the OpenPlasmoFluid benchmark. Code: Apache-2.0. Data: CC BY 4.0.",
+  "notes": "Datasets were regenerated with openplasmofluid 0.7.0 (physics revision 2). SHA-256 checksums of every file are listed in manifest.json."
+}

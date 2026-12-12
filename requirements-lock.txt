@@ -1,0 +1,16 @@
+# Exact versions used to develop and test openplasmofluid 0.7.0 (Python 3.13, Linux x86_64).
+# Install:  pip install -r requirements-lock.txt && pip install -e .
+numpy==2.5.3
+scipy==1.16.3
+PyYAML==6.0.3
+miepython==3.4.0
+iadpython==0.5.3
+pvlib==0.16.1
+scikit-learn==1.9.1
+torch==2.15.0
+botorch==0.18.1
+gpytorch==1.15.2
+cma==4.6.0
+pymoo==0.6.2
+matplotlib==3.11.2
+pytest==9.1.1

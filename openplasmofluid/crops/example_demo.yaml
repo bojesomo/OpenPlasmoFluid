@@ -1,0 +1,16 @@
+# ILLUSTRATIVE ONLY: these numbers are NOT agronomic recommendations.
+# They exist so that task T3 can be run end to end before a horticulture
+# partner supplies validated profiles (leafy_greens.yaml etc.).
+crop_group: example_demo
+solar_spectrum: AM1.5G
+constraints:
+  T_PAR_min: null
+  T_ePAR_min: 0.75              # keep at least 75% of 400-750 nm photons
+  R_FR_min: 1.0                 # do not let far-red dominate red in the transmitted light
+  R_FR_max: null
+  blue_frac_min: 0.20           # keep at least 20% of transmitted PAR photons in 400-500 nm
+  T_UVA_max: null
+score_weights:                  # score = T_ePAR + absorbed particle power in kW/m2
+  T_ePAR: 1.0
+  absorbed_particles_W: 1.0
+sources: ["illustrative values, no source"]

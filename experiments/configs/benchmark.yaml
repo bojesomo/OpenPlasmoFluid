@@ -1,0 +1,150 @@
+# Configuration of the OpenPlasmoFluid benchmark study (all families, tasks, baselines and grids).
+#
+#   python -m experiments.run --config experiments/configs/benchmark.yaml          # everything, resumable
+#   python -m experiments.run --config experiments/configs/benchmark.yaml --stage runs --grid main --dry-run
+#   python -m experiments.report --config experiments/configs/benchmark.yaml --out paper_npj --npj
+#
+# Grids:
+#   main            learned + differentiable methods, all families, T1/T2X/T2R/T3/T4, 3 seeds
+#   exact_model     simulator-in-the-loop methods incl. DE and CMA-ES, 1 seed
+#   t4_global       NSGA-II on T4
+#   mismatch        T1N/T1P/T1H (T1H: independent higher-fidelity targets), 3 seeds
+#   mismatch_exact  the same for simulator-in-the-loop methods, 1 seed
+#   cost_curves     T1 error against wall time / exact calls at several budgets
+#   hybrid_ablation matched start sources, tuned flow + 200 steps, structure multistart, 3 seeds
+#   ablation        differentiable-physics ablation, 3 seeds
+#   data_efficiency F1/F2/F4 with uncertainty over 3 seeds
+#   reach_reference large-budget DE on T2X: classifies targets as reached or unresolved
+name: benchmark
+out: results/benchmark
+workers: 20
+run_timeout_h: 12                     # a step that runs longer is killed and logged as FAILED
+hardware: "a 20-core CPU workstation"
+families: [F1, F2, F3A, F3B, F4]
+data:
+  train:   {seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], n: 10000}       # 100,000 designs per family
+  test:    {seeds: [200], n: 5000}
+  holdout: {seeds: [300, 301, 302, 303, 304], n: 5000}              # pool for certifiably reachable T2R targets
+tasks:
+  T1:  {n: 500, M: 5}
+  T2X: {n: 200, M: 5}
+  T2R: {n: 200, M: 5, test_from: holdout}                            # reachable targets beyond the training front
+  T3:  {profiles: [leafy_greens, fruiting_vegetables, ornamentals], M: 3}
+  T4:  {M: 8}
+  T1N: {type: T1, mismatch: noise, n: 500, M: 5}
+  T1P: {type: T1, mismatch: polydisperse, n: 500, M: 5}
+  T1H: {type: T1, mismatch: highfid, n: 200, M: 5}                   # targets from a model the judge does not share
+methods:
+  knn: []
+  gbt_search: []
+  mlp_surrogate: []
+  tandem: []
+  direct: []                                                         # direct regression (no surrogate, no search)
+  mdn: []
+  cvae: []
+  flow_matching: []
+  physics_torch: [--workers, "0"]
+  hybrid: [--workers, "0"]
+  bo: [--budget, "20", --workers, "0"]
+  physics_fd: [--budget, "20", --workers, "0"]
+  de:      {module: evo, args: [--algo, de, --budget, "200", --workers, "0"]}
+  cmaes:   {module: evo, args: [--algo, cmaes, --budget, "200", --workers, "0"]}
+  nsga2:   {module: evo, args: [--algo, nsga2, --budget, "2000", --pop, "40", --workers, "0"]}
+  de_reach: {module: evo, args: [--algo, de, --budget, "3000", --pop, "40", --starts, "20", --workers, "0"]}
+  # differentiable-physics ablation
+  pt_no_steps:        {module: physics_torch, args: [--steps, "0", --workers, "0"]}
+  pt_random_starts:   {module: physics_torch, args: [--starts, "0", --random-starts, "5", --workers, "0"]}
+  pt_exact_transport: {module: physics_torch, args: [--transport, ad, --workers, "0"]}
+  pt_steps_200:       {module: physics_torch, args: [--steps, "200", --workers, "0"]}
+  pt_structures:      {module: physics_torch, args: [--start-mode, structures, --starts, "5", --random-starts, "0", --workers, "0"]}
+  pt_structures_exact: {module: physics_torch, args: [--start-mode, structures, --starts, "5", --random-starts, "0", --transport, ad, --workers, "0"]}
+  # hybrid ablation with matched candidate counts (256 candidates + 4 data starts, same twin prescreening)
+  hybrid_gen_only:    {module: hybrid, args: [--data-starts, "0", --workers, "0"]}
+  hybrid_random:      {module: hybrid, args: [--start-source, random, --workers, "0"]}
+  hybrid_knn:         {module: hybrid, args: [--start-source, knn, --workers, "0"]}
+  hybrid_structures:  {module: hybrid, args: [--start-source, structures, --workers, "0"]}
+  hybrid_steps_200:   {module: hybrid, args: [--steps, "200", --workers, "0"]}
+  hybrid_tuned_200:   {module: hybrid, tuned_from: flow_matching, args: [--steps, "200", --workers, "0"]}
+  # budget sweeps for equal-cost curves
+  pt_steps_10:   {module: physics_torch, args: [--steps, "10", --workers, "0"]}
+  pt_steps_25:   {module: physics_torch, args: [--steps, "25", --workers, "0"]}
+  pt_steps_100:  {module: physics_torch, args: [--steps, "100", --workers, "0"]}
+  hybrid_steps_10: {module: hybrid, args: [--steps, "10", --workers, "0"]}
+  de_b50:    {module: evo, args: [--algo, de, --budget, "50", --workers, "0"]}
+  de_b500:   {module: evo, args: [--algo, de, --budget, "500", --workers, "0"]}
+  cmaes_b50: {module: evo, args: [--algo, cmaes, --budget, "50", --workers, "0"]}
+  cmaes_b500: {module: evo, args: [--algo, cmaes, --budget, "500", --workers, "0"]}
+  bo_b50:    {module: bo, args: [--budget, "50", --workers, "0"]}
+  pfd_b200:  {module: physics_fd, args: [--budget, "200", --workers, "0"]}
+grids:
+  main:
+    families: [F1, F2, F3A, F3B, F4]
+    tasks: [T1, T2X, T2R, T3, T4]
+    methods: [knn, gbt_search, mlp_surrogate, tandem, direct, mdn, cvae, flow_matching, physics_torch, hybrid]
+    seeds: [0, 1, 2]
+  exact_model:
+    families: [F1, F2, F3A, F3B, F4]
+    tasks: [T1, T2X, T2R, T3]
+    methods: [bo, physics_fd, de, cmaes]
+    seeds: [0]
+  t4_global:
+    families: [F1, F2, F3A, F3B, F4]
+    tasks: [T4]
+    methods: [nsga2, bo, physics_fd]
+    seeds: [0]
+  mismatch:
+    families: [F1, F2, F3A, F3B, F4]
+    tasks: [T1N, T1P, T1H]
+    methods: [knn, gbt_search, mlp_surrogate, tandem, direct, mdn, cvae, flow_matching, physics_torch, hybrid]
+    seeds: [0, 1, 2]
+  mismatch_exact:
+    families: [F1, F2, F4]
+    tasks: [T1N, T1P, T1H]
+    methods: [bo, physics_fd, de, cmaes]
+    seeds: [0]
+  cost_curves:
+    families: [F1, F2, F4]
+    tasks: [T1]
+    methods: [knn, flow_matching, pt_steps_10, pt_steps_25, physics_torch, pt_steps_100, pt_steps_200,
+              hybrid_steps_10, hybrid, hybrid_steps_200, de_b50, de, de_b500, cmaes_b50, cmaes, cmaes_b500,
+              bo, bo_b50, physics_fd, pfd_b200]
+    seeds: [0]
+  hybrid_ablation:
+    families: [F1, F2, F4]
+    tasks: [T1, T2X, T2R]
+    methods: [physics_torch, pt_structures, pt_structures_exact, pt_steps_200, hybrid, hybrid_gen_only,
+              hybrid_random, hybrid_knn, hybrid_structures, hybrid_steps_200, hybrid_tuned_200]
+    seeds: [0, 1, 2]
+  ablation:
+    families: [F1, F2, F4]
+    tasks: [T1, T2X]
+    methods: [physics_torch, pt_no_steps, pt_random_starts, pt_exact_transport, pt_steps_200]
+    seeds: [0, 1, 2]
+  data_efficiency:
+    families: [F1, F2, F4]
+    tasks: [T1, T2X]
+    methods: [knn, gbt_search, mlp_surrogate, mdn, cvae, flow_matching]
+    seeds: [0, 1, 2]
+    train_sizes: [1000, 3000, 10000, 30000]
+  reach_reference:
+    families: [F1, F2, F3A, F3B, F4]
+    tasks: [T2X]
+    methods: [de_reach]
+    seeds: [0]
+ood:
+  rules:
+    F1: [material=Cu2-xS, size_above=60]
+    F2: [shell=Ag]
+    F4: [kind=plate]
+  n: 200
+  M: 5
+  methods: [knn, flow_matching, physics_torch, hybrid, de]
+  seeds: [0]
+tuning:
+  families: [F1, F2, F4]
+  val: {seed: 100, n: 5000}
+  tasks: {T1: {n: 100}, T2X: {n: 50}}
+  configs: 10
+  seed: 0
+  test_seeds: [0, 1, 2]
+  methods: [gbt_search, mlp_surrogate, tandem, mdn, cvae, flow_matching, physics_torch, hybrid]

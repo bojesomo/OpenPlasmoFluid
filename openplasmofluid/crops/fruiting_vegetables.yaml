@@ -1,0 +1,20 @@
+# Literature-informed profile for fruiting vegetables (e.g. tomato). v0.7, for benchmark task T3.
+# BENCHMARK SETTINGS derived from the cited evidence, not agronomic recommendations; to be confirmed by the
+# horticulture co-author.
+crop_group: fruiting_vegetables
+solar_spectrum: AM1.5G
+constraints:
+  T_PAR_min: null
+  T_ePAR_min: 0.80        # high light crop; yield scales with intercepted light
+  R_FR_min: null
+  R_FR_max: 1.6           # keep far-red: FR increases fruit sink strength and dry-mass partitioning to fruits
+  blue_frac_min: 0.15
+  T_UVA_min: 0.50         # bumblebee pollination: activity is much lower under UV-blocking covers
+  T_UVA_max: null
+score_weights:
+  T_ePAR: 1.0
+  absorbed_particles_NIR_W: 1.0
+sources:
+  - "Ji Y et al. (2020) New Phytol. 228:1914-1925, doi:10.1111/nph.16805 (FR increased tomato fruit sink strength)"
+  - "Morandin LA, Laverty TM, Kevan PG, Khosla S, Shipp L (2001) Can. Entomol. 133:883-893 (bumblebee activity 94% higher under UV-transmitting coverings)"
+  - "Zhen S, Bugbee B (2020) Plant Cell Environ. 43:1259-1272"

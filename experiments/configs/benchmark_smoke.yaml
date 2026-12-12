@@ -1,0 +1,480 @@
+name: benchmark_smoke
+out: results/benchmark_smoke
+workers: 4
+run_timeout_h: 12                     # a step that runs longer is killed and logged as FAILED
+hardware: a 20-core CPU workstation
+families:
+- F1
+- F4
+data:
+  train:
+    seeds:
+    - 0
+    n: 800
+  test:
+    seeds:
+    - 200
+    n: 300
+  holdout:
+    seeds:
+    - 300
+    - 301
+    n: 300
+tasks:
+  T1:
+    n: 6
+    M: 5
+  T2X:
+    n: 6
+    M: 5
+  T2R:
+    n: 6
+    M: 5
+    test_from: holdout
+  T3:
+    profiles:
+    - leafy_greens
+    - fruiting_vegetables
+    - ornamentals
+    M: 3
+  T4:
+    M: 8
+  T1N:
+    type: T1
+    mismatch: noise
+    n: 6
+    M: 5
+  T1P:
+    type: T1
+    mismatch: polydisperse
+    n: 6
+    M: 5
+  T1H:
+    type: T1
+    mismatch: highfid
+    n: 6
+    M: 5
+methods:
+  knn: []
+  gbt_search: []
+  mlp_surrogate: []
+  tandem: []
+  direct: []
+  mdn: []
+  cvae: []
+  flow_matching:
+  - --gen-epochs
+  - '10'
+  physics_torch:
+  - --workers
+  - '0'
+  hybrid:
+  - --gen-epochs
+  - '10'
+  - --steps
+  - '5'
+  - --samples
+  - '32'
+  bo:
+  - --budget
+  - '20'
+  - --workers
+  - '0'
+  physics_fd:
+  - --budget
+  - '20'
+  - --workers
+  - '0'
+  de:
+    module: evo
+    args:
+    - --algo
+    - de
+    - --budget
+    - '40'
+    - --workers
+    - '0'
+  cmaes:
+    module: evo
+    args:
+    - --algo
+    - cmaes
+    - --budget
+    - '40'
+    - --workers
+    - '0'
+  nsga2:
+    module: evo
+    args:
+    - --algo
+    - nsga2
+    - --budget
+    - '120'
+    - --pop
+    - '40'
+    - --workers
+    - '0'
+  de_reach:
+    module: evo
+    args:
+    - --algo
+    - de
+    - --budget
+    - '120'
+    - --pop
+    - '40'
+    - --starts
+    - '20'
+    - --workers
+    - '0'
+  pt_no_steps:
+    module: physics_torch
+    args:
+    - --steps
+    - '0'
+    - --workers
+    - '0'
+  pt_random_starts:
+    module: physics_torch
+    args:
+    - --starts
+    - '0'
+    - --random-starts
+    - '5'
+    - --workers
+    - '0'
+  pt_exact_transport:
+    module: physics_torch
+    args:
+    - --transport
+    - ad
+    - --workers
+    - '0'
+  pt_steps_200:
+    module: physics_torch
+    args:
+    - --steps
+    - '200'
+    - --workers
+    - '0'
+  pt_structures:
+    module: physics_torch
+    args:
+    - --start-mode
+    - structures
+    - --starts
+    - '5'
+    - --random-starts
+    - '0'
+    - --workers
+    - '0'
+  pt_structures_exact:
+    module: physics_torch
+    args:
+    - --start-mode
+    - structures
+    - --starts
+    - '5'
+    - --random-starts
+    - '0'
+    - --transport
+    - ad
+    - --workers
+    - '0'
+  hybrid_gen_only:
+    module: hybrid
+    args:
+    - --data-starts
+    - '0'
+    - --workers
+    - '0'
+    - --gen-epochs
+    - '10'
+    - --samples
+    - '32'
+    - --steps
+    - '5'
+  hybrid_random:
+    module: hybrid
+    args:
+    - --start-source
+    - random
+    - --workers
+    - '0'
+    - --gen-epochs
+    - '10'
+    - --samples
+    - '32'
+    - --steps
+    - '5'
+  hybrid_knn:
+    module: hybrid
+    args:
+    - --start-source
+    - knn
+    - --workers
+    - '0'
+    - --gen-epochs
+    - '10'
+    - --samples
+    - '32'
+    - --steps
+    - '5'
+  hybrid_structures:
+    module: hybrid
+    args:
+    - --start-source
+    - structures
+    - --workers
+    - '0'
+    - --gen-epochs
+    - '10'
+    - --samples
+    - '32'
+    - --steps
+    - '5'
+  hybrid_steps_200:
+    module: hybrid
+    args:
+    - --steps
+    - '200'
+    - --workers
+    - '0'
+    - --gen-epochs
+    - '10'
+    - --samples
+    - '32'
+    - --steps
+    - '5'
+  hybrid_tuned_200:
+    module: hybrid
+    tuned_from: flow_matching
+    args:
+    - --steps
+    - '200'
+    - --workers
+    - '0'
+    - --gen-epochs
+    - '10'
+    - --samples
+    - '32'
+    - --steps
+    - '5'
+  pt_steps_10:
+    module: physics_torch
+    args:
+    - --steps
+    - '10'
+    - --workers
+    - '0'
+  pt_steps_25:
+    module: physics_torch
+    args:
+    - --steps
+    - '25'
+    - --workers
+    - '0'
+  pt_steps_100:
+    module: physics_torch
+    args:
+    - --steps
+    - '100'
+    - --workers
+    - '0'
+  hybrid_steps_10:
+    module: hybrid
+    args:
+    - --steps
+    - '10'
+    - --workers
+    - '0'
+    - --gen-epochs
+    - '10'
+    - --samples
+    - '32'
+    - --steps
+    - '5'
+  de_b50:
+    module: evo
+    args:
+    - --algo
+    - de
+    - --budget
+    - '50'
+    - --workers
+    - '0'
+  de_b500:
+    module: evo
+    args:
+    - --algo
+    - de
+    - --budget
+    - '500'
+    - --workers
+    - '0'
+  cmaes_b50:
+    module: evo
+    args:
+    - --algo
+    - cmaes
+    - --budget
+    - '50'
+    - --workers
+    - '0'
+  cmaes_b500:
+    module: evo
+    args:
+    - --algo
+    - cmaes
+    - --budget
+    - '500'
+    - --workers
+    - '0'
+  bo_b50:
+    module: bo
+    args:
+    - --budget
+    - '50'
+    - --workers
+    - '0'
+  pfd_b200:
+    module: physics_fd
+    args:
+    - --budget
+    - '200'
+    - --workers
+    - '0'
+grids:
+  main:
+    families:
+    - F1
+    tasks:
+    - T1
+    - T2X
+    - T2R
+    - T3
+    - T4
+    methods:
+    - knn
+    - physics_torch
+    seeds:
+    - 0
+  exact_model:
+    families:
+    - F1
+    tasks:
+    - T1
+    methods:
+    - de
+    - cmaes
+    seeds:
+    - 0
+  t4_global:
+    families:
+    - F4
+    tasks:
+    - T4
+    methods:
+    - nsga2
+    seeds:
+    - 0
+  mismatch:
+    families:
+    - F1
+    tasks:
+    - T1H
+    - T1N
+    methods:
+    - knn
+    seeds:
+    - 0
+  mismatch_exact:
+    families:
+    - F1
+    tasks:
+    - T1H
+    methods:
+    - de
+    seeds:
+    - 0
+  cost_curves:
+    families:
+    - F1
+    tasks:
+    - T1
+    methods:
+    - knn
+    - pt_steps_10
+    - physics_torch
+    - de_b50
+    - de
+    seeds:
+    - 0
+  hybrid_ablation:
+    families:
+    - F4
+    tasks:
+    - T1
+    methods:
+    - hybrid
+    - hybrid_structures
+    - pt_structures
+    - hybrid_tuned_200
+    seeds:
+    - 0
+  ablation:
+    families:
+    - F1
+    tasks:
+    - T1
+    methods:
+    - physics_torch
+    - pt_no_steps
+    seeds:
+    - 0
+  data_efficiency:
+    families:
+    - F4
+    tasks:
+    - T1
+    methods:
+    - knn
+    seeds:
+    - 0
+    train_sizes:
+    - 300
+  reach_reference:
+    families:
+    - F1
+    tasks:
+    - T2X
+    methods:
+    - de_reach
+    seeds:
+    - 0
+ood:
+  rules:
+    F1:
+    - material=Cu2-xS
+  n: 5
+  M: 5
+  methods:
+  - knn
+  - physics_torch
+  seeds:
+  - 0
+tuning:
+  families:
+  - F4
+  val:
+    seed: 100
+    n: 300
+  tasks:
+    T1:
+      n: 4
+  configs: 2
+  seed: 0
+  test_seeds:
+  - 0
+  methods:
+  - flow_matching

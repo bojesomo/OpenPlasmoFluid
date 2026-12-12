@@ -1,0 +1,20 @@
+# Literature-informed profile for leafy greens (e.g. lettuce). v0.7, for benchmark task T3.
+# Values are BENCHMARK SETTINGS derived from the cited evidence, not agronomic recommendations;
+# they are to be confirmed by the horticulture co-author. Reference: a 10 mm water channel under AM1.5G gives
+# T_PAR 0.914, T_ePAR 0.912, blue_frac 0.268, R:FR 1.12, T_UVA 0.915.
+crop_group: leafy_greens
+solar_spectrum: AM1.5G
+constraints:
+  T_PAR_min: null
+  T_ePAR_min: 0.80        # keep most extended-PAR photons: lettuce yield scales with intercepted light
+  R_FR_min: null
+  R_FR_max: 1.6           # do not strip far-red: FR drives leaf expansion and light interception in lettuce
+  blue_frac_min: 0.15     # limit spectral distortion (sunlight through water: 0.27)
+  T_UVA_max: null
+score_weights:            # transmitted ePAR plus particle-absorbed NIR power (kW/m2); PAR absorption is not rewarded
+  T_ePAR: 1.0
+  absorbed_particles_NIR_W: 1.0
+sources:
+  - "Jin W, Urbina JL, Heuvelink E, Marcelis LFM (2021) Front. Plant Sci. 11:609977, doi:10.3389/fpls.2020.609977 (FR increases lettuce biomass mainly through faster leaf expansion)"
+  - "Meng Q, Runkle ES (2019) Far-red radiation interacts with relative and absolute blue and red photon flux densities to regulate growth, morphology, and pigmentation of lettuce and basil seedlings, Sci. Hortic. 255:269-280"
+  - "Zhen S, Bugbee B (2020) Plant Cell Environ. 43:1259-1272 (FR photons up to 750 nm drive canopy photosynthesis)"
