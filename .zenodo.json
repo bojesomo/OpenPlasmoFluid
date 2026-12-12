@@ -1,12 +1,13 @@
 {
-  "title": "OpenPlasmoFluid 0.7.0: code, datasets and results of the plasmonic nanofluid inverse-design benchmark",
+  "title": "OpenPlasmoFluid: code of the plasmonic nanofluid inverse-design benchmark",
   "upload_type": "software",
+  "version": "0.7.0",
   "license": "Apache-2.0",
   "creators": [
-    {"name": "Bojesomo, Alabi"},
-    {"name": "Said, Zafar"}
+    {"name": "Bojesomo, Alabi", "affiliation": "Mechanical & Aerospace Engineering Department, United Arab Emirates University"},
+    {"name": "Said, Zafar", "affiliation": "Mechanical & Aerospace Engineering Department, United Arab Emirates University"}
   ],
-  "keywords": ["inverse design", "plasmonic nanofluids", "benchmark", "spectral splitting", "greenhouse"],
-  "description": "Source code (git commit recorded in manifest.json), the five design-family datasets (train, test and hold-out shards), task files, per-run proposals, per-target scores, leaderboards and the verification record of the OpenPlasmoFluid benchmark. Code: Apache-2.0. Data: CC BY 4.0.",
-  "notes": "Datasets were regenerated with openplasmofluid 0.7.0 (physics revision 2). SHA-256 checksums of every file are listed in manifest.json."
+  "keywords": ["inverse design", "plasmonic nanofluids", "benchmark", "spectral splitting", "greenhouse", "differentiable physics"],
+  "description": "<p>Source code of OpenPlasmoFluid 0.7.0 (physics revision 2): the forward model of plasmonic nanofluid spectral filters, its differentiable PyTorch twin, data generation for five design families, task builders, fifteen inverse-design baselines, re-simulation scoring, the resumable experiment runner, verification checks and the report that produces every table and figure of the accompanying article.</p><p>The datasets, task files, proposals, scores and verification record of the study are archived in a separate Zenodo data record (CC BY 4.0).</p>",
+  "notes": "Reproduce the study with experiments/configs/benchmark.yaml; pinned environments in requirements-lock.txt and environment.yml."
 }
