@@ -59,7 +59,7 @@ Unpack all zips in one folder to recreate the results tree:
 
 | Zip | Contents |
 |---|---|
-| `data_<F>.zip` | `data/<F>/train_00X.npz` (10 x 10,000 designs), `test_200.npz`, `val_100.npz`, `holdout_30X.npz` (5 x 5,000, for T2R certificates) |
+| `data_<F>.zip` | `data/<F>/train_00X.npz` (10 x 10,000 designs), `test_200.npz`, `val_100.npz` (F1, F2, F4), `holdout_30X.npz` (5 x 5,000, for T2R certificates) |
 | `tasks.zip` | `tasks/<F>_<T>.npz` for T1, T1N, T1P, T1H, T2X, T2R, T3, T4 |
 | `ood.zip` | `ood/<F>_<rule>/task_T1.npz` and `test_heldout.npz`; rebuild the reduced training shard with `python -m tasks.ood` |
 | `runs.zip` | `runs/<run id>.npz` (proposals `design_raw (n_targets, M, d)`) and `.inst.npz` (per-target scores) |

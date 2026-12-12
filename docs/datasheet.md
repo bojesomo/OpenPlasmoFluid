@@ -10,7 +10,7 @@ F3B oblate spheroids (plates), F4 blends of up to three species. No measured dat
 
 ## Shards
 `data/<F>/train_XXX.npz` (10 x 10,000 designs, seeds 0-9), `test_200.npz` (5,000),
-`holdout_30X.npz` (5 x 5,000, seeds 300-304; used only for T2R certificates), `val_100.npz` (5,000;
+`holdout_30X.npz` (5 x 5,000, seeds 300-304; used only for T2R certificates), `val_100.npz` (5,000; F1, F2 and F4 only;
 tuning only). A shard is reproducible from `(family config, split, seed, n)`:
 `python -m generate.run --config generate/configs/F1.yaml --split train --seed 0 --n 10000 --out ...`
 
