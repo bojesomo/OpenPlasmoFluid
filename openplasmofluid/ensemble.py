@@ -33,7 +33,7 @@ class Species:
     shell_material: str | None = None  # None -> homogeneous sphere
     t_shell_nm: float = 0.0
     n_e_cm3: float | None = None       # carrier density for Drude materials
-    shape: str = "sphere"              # "sphere" or "spheroid" (Gans tier; r0_nm = symmetry semi-axis)
+    shape: str = "sphere"              # "sphere" or "spheroid" (Kuwata dipole spheroid; r0_nm = symmetry semi-axis)
     aspect_ratio: float = 1.0          # spheroid a/b (>1 rods, <1 plates)
 
     def to_dict(self):

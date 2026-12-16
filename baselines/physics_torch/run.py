@@ -1,7 +1,7 @@
 """Differentiable-physics inverse design (PyTorch autodiff through the forward model).
 
 Gradient ascent on the task objective computed by openplasmofluid.diff.DiffForward:
-exact, differentiable stages 1, 2 and 4 (Mie / BHCOAT / Gans, Drude and size-dependent
+exact, differentiable stages 1, 2 and 4 (Mie / BHCOAT / Kuwata spheroids, Drude and size-dependent
 damping, log-normal quadrature, AM1.5G band integrals) and a learned pointwise stage 3
 (TransportNet, trained once on adding-doubling labels and cached; spectrum error ~5e-4).
 

@@ -500,18 +500,23 @@ def verify_tables(T, res):
     # spheroid sphere limit
     sl = v.get("spheroid", {}).get("sphere_limit", {})
     if sl:
-        rows = [r"\begin{tabular}{lcccccc}", r"\toprule",
-                r" & \multicolumn{2}{c}{Quasi-static} & \multicolumn{2}{c}{MLWA} & \multicolumn{2}{c}{Kuwata et al.} \\",
-                r"Particle & $C_\mathrm{ext}$ err. & Peak (nm) & $C_\mathrm{ext}$ err. & Peak (nm) & $C_\mathrm{ext}$ err. & Peak (nm) \\",
+        # largest error over wavelength relative to the Mie peak value, for extinction and for absorption
+        rows = [r"\begingroup\setlength{\tabcolsep}{3pt}", r"\begin{tabular}{lccccccccc}", r"\toprule",
+                r" & \multicolumn{3}{c}{Quasi-static} & \multicolumn{3}{c}{MLWA} & \multicolumn{3}{c}{Kuwata et al.} \\",
+                r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}",
+                r"Particle & $C_\mathrm{ext}$ & $C_\mathrm{abs}$ & Peak & $C_\mathrm{ext}$ & $C_\mathrm{abs}$ & Peak"
+                r" & $C_\mathrm{ext}$ & $C_\mathrm{abs}$ & Peak \\",
+                r" & (\%) & (\%) & (nm) & (\%) & (\%) & (nm) & (\%) & (\%) & (nm) \\",
                 r"\midrule"]
         for k, rec in sl.items():
             mat, r = k.split("_")
             cells = []
             for model in ("quasistatic", "mlwa", "kuwata"):
                 q = rec.get(model, {})
-                cells += [f"{100 * q.get('ext_maxrel', np.nan):.1f}\\%", f"{q.get('peak_shift_nm', np.nan):+.0f}"]
+                cells += [f"{100 * q.get('ext_maxrel', np.nan):.1f}", f"{100 * q.get('abs_maxrel', np.nan):.1f}",
+                          f"{q.get('peak_shift_nm', np.nan):+.0f}"]
             rows.append(f"{mat}, $a={r.replace('nm', '')}$~nm & " + " & ".join(cells) + r" \\")
-        rows += [r"\bottomrule", r"\end{tabular}"]
+        rows += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
         (T / "rev_spheroid.tex").write_text("\n".join(rows) + "\n")
     # transport convergence and Monte Carlo
     tr = v.get("transport", {})
@@ -608,6 +613,8 @@ def macros(path, res, rows, P, R, V, families):
     if sl:
         put("RevKuwataMaxErr", 100 * max(x["kuwata"]["ext_maxrel"] for x in sl.values()))
         put("RevLegacyMaxErr", max(x["quasistatic"]["ext_maxrel"] for x in sl.values()))
+        put("RevLegacyMaxAbsErr", max(x["quasistatic"]["abs_maxrel"] for x in sl.values()))
+        put("RevKuwataMaxAbsErr", 100 * max(x["kuwata"]["abs_maxrel"] for x in sl.values()))
     qc = V.get("transport", {}).get("quadrature_convergence", {}) if V else {}
     if qc:
         put("RevQuadFourErr", qc.get("4", {}).get("max_dT_vs32", np.nan), "{:.4f}")

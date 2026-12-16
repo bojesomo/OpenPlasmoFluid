@@ -23,7 +23,7 @@ def run_validation(seed=0):
     out = {}
     nh = water_index(WL).real
 
-    # 1. Gans quasi-static spheroid in the sphere limit vs Mie, small gold spheres
+    # 1. default spheroid model (Kuwata) in the sphere limit vs Mie, small gold spheres
     errs = {}
     for r in (2.0, 5.0, 10.0):
         m = particle_index("Au", WL, radius_nm=r)

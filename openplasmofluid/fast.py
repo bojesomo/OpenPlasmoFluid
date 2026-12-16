@@ -4,7 +4,7 @@
     results = forward_batch(designs, n_nodes=9, device="cuda")   # list of forward() dicts
 
 Same physics, same numbers as openplasmofluid.forward.forward (agreement ~1e-12):
-  stage 1-2  exact PyTorch ports (openplasmofluid.diff): Mie / BHCOAT / Gans, Drude and
+  stage 1-2  exact PyTorch ports (openplasmofluid.diff): Mie / BHCOAT / Kuwata spheroids, Drude and
              size-dependent damping, log-normal quadrature, run per design without autograd
   stage 3    adding-doubling for all designs x wavelengths in one batched call
              (transport.ad_torch, an exact port of the iadpython path)

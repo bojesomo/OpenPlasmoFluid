@@ -7,7 +7,7 @@ holds the design's continuous parameters in the family's [0, 1] normalisation (t
 columns, in the same order, as baselines.common.encoding.Encoder.cont_positions()).
 Everything from u to the metrics is differentiable:
 
-  stage 1  Mie / BHCOAT series (mie_torch), Gans spheroids, size-dependent damping of
+  stage 1  Mie / BHCOAT series (mie_torch), Kuwata spheroids, size-dependent damping of
            noble metals, Drude carriers (n_e and radius enter wp and gamma)
   stage 2  log-normal Gauss-Hermite quadrature, bulk coefficients, water absorption
   stage 3  ballistic exp(-tau) exact + TransportNet for the rest of (T_hem, R), a
