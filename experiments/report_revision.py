@@ -547,8 +547,9 @@ def verify_tables(T, res):
                 r"\midrule"]
         for q, rec in tr.get("quadrature_convergence", {}).items():
             mc = tr.get("monte_carlo_glass_walls", {}).get(q, {})
-            rows.append(f"{q} & {rec['max_dT_vs32']:.1e} & {rec['max_dR_vs32']:.1e} & "
-                        f"{mc.get('MAE_T', np.nan):.1e} & {mc.get('max_T', np.nan):.1e}" + r" \\")
+            e = lambda x: "--" if x is None or not np.isfinite(x) else f"{x:.1e}"
+            rows.append(f"{q} & {e(rec['max_dT_vs32'])} & {e(rec['max_dR_vs32'])} & "
+                        f"{e(mc.get('MAE_T'))} & {e(mc.get('max_T'))}" + r" \\")
         rows += [r"\bottomrule", r"\end{tabular}"]
         (T / "rev_transport.tex").write_text("\n".join(rows) + "\n")
 
