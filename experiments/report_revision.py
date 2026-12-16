@@ -20,7 +20,6 @@ import argparse
 import csv
 import json
 import re
-import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -267,6 +266,12 @@ def reach_table(path, R, families, methods):
 
 
 # ------------------------------------------------------------------ simple per-task tables
+def comparison_rows(rows):
+    """Runs at the full training-set size: all grids except data_efficiency (and any run that asked for a
+    reduced training set)."""
+    return [r for r in rows if not ing(r, "data_efficiency") and not r.get("train_size_req")]
+
+
 def mean_over_seeds(rows, F, T, m, key, grid=None):
     v = [r[key] for r in rows if r["family"] == F and r["task"] == T and r["method"] == m and key in r
          and r[key] is not None and (grid is None or ing(r, grid)) and not r.get("train_size_req")]
@@ -395,9 +400,26 @@ def t3_table(path, rows, families, methods):
 
 
 # ------------------------------------------------------------------ cost
+NO_TRAINING = {"knn", "bo", "physics_fd", "de", "cmaes", "nsga2", "de_reach", "physics_torch"}
+
+
+def per_target_seconds(r):
+    """Wall time of a method's run divided by its number of targets: the cost axis of the equal-cost
+    comparison (Fig. 7) and the 'Run' column of the cost table. The run time is measured inside the method's
+    process, from after the data are loaded to the saving of the proposals; it therefore includes the training
+    of the method's own models (every run trains them from scratch; nothing is shared between runs or tasks)
+    and the search, but not the re-simulation scoring, the generation of the training data or the one-off
+    training of the shared TransportNet. Rows from before v0.7 lack wall_seconds; the runner's
+    method_seconds (the same interval plus process start-up and data loading) is used instead."""
+    return float(r.get("wall_seconds") or r.get("method_seconds") or np.nan) / max(1, int(r.get("n_targets") or 1))
+
+
 def cost_table(path, res, rows, families, methods):
-    """Cost breakdown per family (mean over T1 runs): data generation (amortised per method that uses the
-    training data), training, search, exact calls, scoring."""
+    """Cost per family and method on T1 (means over the seeds of the main and exact-simulator grids):
+    Gen., one-off generation of the family's training data (h), shared by every method that uses it;
+    Train, training time inside each run (s), where the method records it separately; Run, wall time of
+    the run per target (s), as on the cost axis of Fig. 7 (see per_target_seconds); Exact and Twin,
+    simulations per run; Score, re-simulation scoring of all proposals (s)."""
     gen = {}
     for F in families:
         s = 0.0
@@ -408,7 +430,7 @@ def cost_table(path, res, rows, families, methods):
                 pass
         gen[F] = s
     L = [r"\begin{tabular}{llrrrrrr}", r"\toprule",
-         r"Family & Method & Gen.\ (h) & Train (s) & Search (s) & Exact & Twin & Score (s) \\",
+         r"Family & Method & Gen.\ (h) & Train (s) & Run (s/target) & Exact & Twin & Score (s) \\",
          r"\midrule"]
     for F in families:
         for m in methods:
@@ -417,12 +439,11 @@ def cost_table(path, res, rows, families, methods):
             if not rs:
                 continue
             g = lambda k: np.mean([float(r.get(k) or 0) for r in rs])
-            nt = max(1, int(np.mean([r.get("n_targets", 1) for r in rs])))
             uses_data = m not in ("physics_fd_cold",)
             tr = [r.get("train_seconds") for r in rs if r.get("train_seconds") is not None]
-            tr_s = f"{np.mean(tr):.0f}" if tr else "--"
+            tr_s = f"{np.mean(tr):.0f}" if tr else ("0" if m in NO_TRAINING else "in run")
             L.append(f"{FAM_NAME[F]} & {nm(m)} & {gen[F] / 3600 if uses_data else 0:.2f} & {tr_s} & "
-                     f"{(g('search_seconds') or g('method_seconds')) / nt:.2f} & {g('forward_calls'):.0f} & "
+                     f"{np.mean([per_target_seconds(r) for r in rs]):.2f} & {g('forward_calls'):.0f} & "
                      f"{g('twin_evals'):.0f} & {g('score_seconds'):.0f}" + r" \\")
         L.append(r"\midrule")
     L[-1] = r"\bottomrule"
@@ -450,7 +471,7 @@ def fig_cost_curves(path, rows, families):
             pts = defaultdict(list)
             for r in rs:
                 if r["family"] == F and re.match(pat, r["method"]):
-                    t = float(r.get("wall_seconds") or r.get("method_seconds") or np.nan) / max(1, r.get("n_targets", 1))
+                    t = per_target_seconds(r)
                     pts[r["method"]].append((t, float(r["resim_MAE_bestM"])))
             xy = sorted((np.mean([p[0] for p in v]), np.mean([p[1] for p in v])) for v in pts.values())
             if xy:
@@ -590,7 +611,7 @@ def macros(path, res, rows, P, R, V, families):
     for F, r in R.items():
         put(f"RevReached{roman[F]}", r["reached"], "{:d}")
         put(f"RevTwoXN{roman[F]}", r["n_targets"], "{:d}")
-    # T1H: reference = error of the generating design under the higher-fidelity model
+    # T1H: reference = error of the generating design under the alternative (model-mismatch) model
     for F in families:
         tp = res / "tasks" / f"{F}_T1H.npz"
         if tp.exists():
@@ -683,13 +704,19 @@ def run(cfg, out):
     res, out = Path(cfg["out"]), Path(out)
     (out / "tables").mkdir(parents=True, exist_ok=True)
     (out / "figs").mkdir(parents=True, exist_ok=True)
-    rows = load_rows(res, cfg)
-    if not rows:
+    all_rows = load_rows(res, cfg)
+    if not all_rows:
         say(f"no leaderboard in {res}")
         return
+    # Every table, statistic and figure below compares methods trained on the full training set. Runs of the
+    # data_efficiency grid (smaller training sets) are reported only by experiments.report's data-efficiency
+    # figure; mixing them in would average, e.g., a k-NN on 1,000 designs with one on 100,000.
+    rows = comparison_rows(all_rows)
+    say(f"{len(rows)} of {len(all_rows)} runs used for the comparison tables "
+        f"({len(all_rows) - len(rows)} data-efficiency runs excluded)")
     fams = [F for F in FAMS if F in cfg["families"]]
     T = out / "tables"
-    export(res, out, rows)
+    export(res, out, all_rows)
     P = paired(res, rows, fams, list(TASKS))
     (out / "data" / "paired_stats.json").write_text(json.dumps(P, indent=1))
     for t in ("T1", "T2X", "T2R", "T1H"):

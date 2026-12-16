@@ -24,6 +24,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     ctx = Context(a)
     sur = make_surrogate(ctx, epochs=a.epochs, seed=a.seed)
+    ctx.mark_trained()
     props = []
     for inst in ctx.inst:
         alphas = ctx.alphas(a.M) if inst.task == "T4" else [0.5]

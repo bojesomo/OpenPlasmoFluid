@@ -22,6 +22,7 @@ spectra agree to ~1e-3 (see tests/test_diff.py).
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 import numpy as np
@@ -183,11 +184,16 @@ def train_transport_net(n_points=120_000, epochs=400, seed=0, cache_dir="~/.cach
     key = hashlib.sha1(f"v2-q{QUAD_PTS}-{n_points}-{epochs}-{seed}-{N_SLAB:.6f}-{extra is not None}".encode()).hexdigest()[:12]
     path = Path(cache_dir).expanduser() / f"transport_net_{key}.pt"
     net = TransportNet()
+    timing = path.with_suffix(".json")              # v0.7.1: one-off training cost, kept next to the weights
     if path.exists():
         net.load_state_dict(torch.load(path))
         net.eval()
         TRANSPORT_NET_INFO.update(path=str(path), sha256=_sha256(path), quad_pts=QUAD_PTS)
+        if timing.exists():
+            TRANSPORT_NET_INFO.update(json.loads(timing.read_text()))
         return net
+    import time as _time
+    t_start = _time.time()
     rng = np.random.default_rng(seed)
     lt = rng.uniform(*TransportNet.LT, n_points)
     tau = 10 ** lt
@@ -196,6 +202,7 @@ def train_transport_net(n_points=120_000, epochs=400, seed=0, cache_dir="~/.cach
     if extra is not None:
         tau, om, g = (np.concatenate([a, b]) for a, b in zip((tau, om, g), extra))
     T, R = _label(tau, om, g)
+    label_seconds = _time.time() - t_start
     X = [torch.tensor(v, dtype=F64) for v in (tau, om, g)]
     Y = torch.stack([torch.tensor(T - np.exp(-np.minimum(tau, 50)), dtype=F64), torch.tensor(R, dtype=F64)], 1)
     gen = torch.Generator().manual_seed(seed)
@@ -217,7 +224,9 @@ def train_transport_net(n_points=120_000, epochs=400, seed=0, cache_dir="~/.cach
     net.eval()
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(net.state_dict(), path)
-    TRANSPORT_NET_INFO.update(path=str(path), sha256=_sha256(path), quad_pts=QUAD_PTS)
+    rec = {"label_seconds": round(label_seconds, 1), "fit_seconds": round(_time.time() - t_start - label_seconds, 1)}
+    timing.write_text(json.dumps(rec))
+    TRANSPORT_NET_INFO.update(path=str(path), sha256=_sha256(path), quad_pts=QUAD_PTS, **rec)
     return net
 
 
