@@ -86,11 +86,13 @@ def kuwata_AB(L):
             0.01909 * L + 0.1999 * L**2 + 0.6077 * L**3)
 
 
-def spheroid(m_particle, n_host, a_nm: float, aspect_ratio: float, wl_nm, model: str | None = None):
+def spheroid(m_particle, n_host, a_nm: float, aspect_ratio: float, wl_nm, model: str | None = None,
+             return_ext: bool = False):
     """Randomly oriented spheroid with symmetry semi-axis a_nm and a/b = aspect_ratio.
 
     Returns (C_abs, C_sca, g) in m^2 over wl_nm; g is returned as zeros.
     model: "kuwata" (default), "mlwa", or "quasistatic" (legacy v0.1-0.6 behaviour).
+    return_ext: also return the unclipped C_ext (for energy-conservation tests).
     """
     model = model or SPHEROID_MODEL
     wl_nm = np.asarray(wl_nm, dtype=float)
@@ -125,6 +127,10 @@ def spheroid(m_particle, n_host, a_nm: float, aspect_ratio: float, wl_nm, model:
         c_sca += k**4 / (6 * np.pi) * np.abs(alpha) ** 2 / 3.0
     if model in ("kuwata", "mlwa"):
         c_abs = c_ext - c_sca
+    else:
+        c_ext = c_abs + c_sca
+    if return_ext:
+        return np.maximum(c_abs, 0.0), c_sca, np.zeros_like(wl_nm), c_ext
     return np.maximum(c_abs, 0.0), c_sca, np.zeros_like(wl_nm)
 
 

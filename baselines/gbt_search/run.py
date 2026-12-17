@@ -43,6 +43,7 @@ def main(argv=None):
     ctx = Context(a)
     sur = GBTSurrogate(ctx, max_iter=a.max_iter, seed=a.seed, learning_rate=a.learning_rate,
                        max_leaf_nodes=a.max_leaf_nodes)
+    ctx.mark_trained()
     rand = np.array([ctx.spec.sample(ctx.rng) for _ in range(a.n_random)])
     # Per-target work is many small calls alternating NumPy BLAS and scikit-learn OpenMP.
     # With one thread per core in each pool they fight (measured on 20 cores: 2.2 s per

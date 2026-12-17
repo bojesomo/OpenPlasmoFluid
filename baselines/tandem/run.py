@@ -106,6 +106,7 @@ def main(argv=None):
     G = train(ctx, sur, cond, epochs=a.tandem_epochs, seed=a.seed, lr=a.inv_lr,
               hidden=(a.inv_width,) * a.inv_depth) if ctx.backend == "torch" else \
         train(ctx, sur, cond, epochs=a.tandem_epochs, seed=a.seed, lr=a.inv_lr)
+    ctx.mark_trained()
     props = []
     for inst in ctx.inst:
         X = relaxed(ctx.enc, G(cond.for_instance(ctx, inst, a.samples)), 0.05)

@@ -20,7 +20,6 @@ import argparse
 import csv
 import json
 import re
-import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -267,6 +266,12 @@ def reach_table(path, R, families, methods):
 
 
 # ------------------------------------------------------------------ simple per-task tables
+def comparison_rows(rows):
+    """Runs at the full training-set size: all grids except data_efficiency (and any run that asked for a
+    reduced training set)."""
+    return [r for r in rows if not ing(r, "data_efficiency") and not r.get("train_size_req")]
+
+
 def mean_over_seeds(rows, F, T, m, key, grid=None):
     v = [r[key] for r in rows if r["family"] == F and r["task"] == T and r["method"] == m and key in r
          and r[key] is not None and (grid is None or ing(r, grid)) and not r.get("train_size_req")]
@@ -395,9 +400,26 @@ def t3_table(path, rows, families, methods):
 
 
 # ------------------------------------------------------------------ cost
+NO_TRAINING = {"knn", "bo", "physics_fd", "de", "cmaes", "nsga2", "de_reach", "physics_torch"}
+
+
+def per_target_seconds(r):
+    """Wall time of a method's run divided by its number of targets: the cost axis of the equal-cost
+    comparison (Fig. 7) and the 'Run' column of the cost table. The run time is measured inside the method's
+    process, from after the data are loaded to the saving of the proposals; it therefore includes the training
+    of the method's own models (every run trains them from scratch; nothing is shared between runs or tasks)
+    and the search, but not the re-simulation scoring, the generation of the training data or the one-off
+    training of the shared TransportNet. Rows from before v0.7 lack wall_seconds; the runner's
+    method_seconds (the same interval plus process start-up and data loading) is used instead."""
+    return float(r.get("wall_seconds") or r.get("method_seconds") or np.nan) / max(1, int(r.get("n_targets") or 1))
+
+
 def cost_table(path, res, rows, families, methods):
-    """Cost breakdown per family (mean over T1 runs): data generation (amortised per method that uses the
-    training data), training, search, exact calls, scoring."""
+    """Cost per family and method on T1 (means over the seeds of the main and exact-simulator grids):
+    Gen., one-off generation of the family's training data (h), shared by every method that uses it;
+    Train, training time inside each run (s), where the method records it separately; Run, wall time of
+    the run per target (s), as on the cost axis of Fig. 7 (see per_target_seconds); Exact and Twin,
+    simulations per run; Score, re-simulation scoring of all proposals (s)."""
     gen = {}
     for F in families:
         s = 0.0
@@ -408,7 +430,7 @@ def cost_table(path, res, rows, families, methods):
                 pass
         gen[F] = s
     L = [r"\begin{tabular}{llrrrrrr}", r"\toprule",
-         r"Family & Method & Gen.\ (h) & Train (s) & Search (s) & Exact & Twin & Score (s) \\",
+         r"Family & Method & Gen.\ (h) & Train (s) & Run (s/target) & Exact & Twin & Score (s) \\",
          r"\midrule"]
     for F in families:
         for m in methods:
@@ -417,12 +439,11 @@ def cost_table(path, res, rows, families, methods):
             if not rs:
                 continue
             g = lambda k: np.mean([float(r.get(k) or 0) for r in rs])
-            nt = max(1, int(np.mean([r.get("n_targets", 1) for r in rs])))
             uses_data = m not in ("physics_fd_cold",)
             tr = [r.get("train_seconds") for r in rs if r.get("train_seconds") is not None]
-            tr_s = f"{np.mean(tr):.0f}" if tr else "--"
+            tr_s = f"{np.mean(tr):.0f}" if tr else ("0" if m in NO_TRAINING else "in run")
             L.append(f"{FAM_NAME[F]} & {nm(m)} & {gen[F] / 3600 if uses_data else 0:.2f} & {tr_s} & "
-                     f"{(g('search_seconds') or g('method_seconds')) / nt:.2f} & {g('forward_calls'):.0f} & "
+                     f"{np.mean([per_target_seconds(r) for r in rs]):.2f} & {g('forward_calls'):.0f} & "
                      f"{g('twin_evals'):.0f} & {g('score_seconds'):.0f}" + r" \\")
         L.append(r"\midrule")
     L[-1] = r"\bottomrule"
@@ -450,7 +471,7 @@ def fig_cost_curves(path, rows, families):
             pts = defaultdict(list)
             for r in rs:
                 if r["family"] == F and re.match(pat, r["method"]):
-                    t = float(r.get("wall_seconds") or r.get("method_seconds") or np.nan) / max(1, r.get("n_targets", 1))
+                    t = per_target_seconds(r)
                     pts[r["method"]].append((t, float(r["resim_MAE_bestM"])))
             xy = sorted((np.mean([p[0] for p in v]), np.mean([p[1] for p in v])) for v in pts.values())
             if xy:
@@ -488,7 +509,7 @@ def verify_tables(T, res):
     def esc(s):   # escape text, leave $...$ math alone
         parts = str(s).split("$")
         return "$".join(q if i % 2 else q.replace("&", r"\&").replace("_", r"\_").replace("%", r"\%")
-                        for i, q in enumerate(parts))
+                        .replace("^", r"\textasciicircum{}") for i, q in enumerate(parts))
     # optical constants provenance
     rows = [r"\begin{tabular}{p{1.4cm}p{3.6cm}p{1.9cm}p{6.2cm}}", r"\toprule",
             r"Material & Source & Range (nm) & Interpolation and extrapolation \\", r"\midrule"]
@@ -500,18 +521,23 @@ def verify_tables(T, res):
     # spheroid sphere limit
     sl = v.get("spheroid", {}).get("sphere_limit", {})
     if sl:
-        rows = [r"\begin{tabular}{lcccccc}", r"\toprule",
-                r" & \multicolumn{2}{c}{Quasi-static} & \multicolumn{2}{c}{MLWA} & \multicolumn{2}{c}{Kuwata et al.} \\",
-                r"Particle & $C_\mathrm{ext}$ err. & Peak (nm) & $C_\mathrm{ext}$ err. & Peak (nm) & $C_\mathrm{ext}$ err. & Peak (nm) \\",
+        # largest error over wavelength relative to the Mie peak value, for extinction and for absorption
+        rows = [r"\begingroup\setlength{\tabcolsep}{3pt}", r"\begin{tabular}{lccccccccc}", r"\toprule",
+                r" & \multicolumn{3}{c}{Quasi-static} & \multicolumn{3}{c}{MLWA} & \multicolumn{3}{c}{Kuwata et al.} \\",
+                r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}",
+                r"Particle & $C_\mathrm{ext}$ & $C_\mathrm{abs}$ & Peak & $C_\mathrm{ext}$ & $C_\mathrm{abs}$ & Peak"
+                r" & $C_\mathrm{ext}$ & $C_\mathrm{abs}$ & Peak \\",
+                r" & (\%) & (\%) & (nm) & (\%) & (\%) & (nm) & (\%) & (\%) & (nm) \\",
                 r"\midrule"]
         for k, rec in sl.items():
             mat, r = k.split("_")
             cells = []
             for model in ("quasistatic", "mlwa", "kuwata"):
                 q = rec.get(model, {})
-                cells += [f"{100 * q.get('ext_maxrel', np.nan):.1f}\\%", f"{q.get('peak_shift_nm', np.nan):+.0f}"]
+                cells += [f"{100 * q.get('ext_maxrel', np.nan):.1f}", f"{100 * q.get('abs_maxrel', np.nan):.1f}",
+                          f"{q.get('peak_shift_nm', np.nan):+.0f}"]
             rows.append(f"{mat}, $a={r.replace('nm', '')}$~nm & " + " & ".join(cells) + r" \\")
-        rows += [r"\bottomrule", r"\end{tabular}"]
+        rows += [r"\bottomrule", r"\end{tabular}", r"\endgroup"]
         (T / "rev_spheroid.tex").write_text("\n".join(rows) + "\n")
     # transport convergence and Monte Carlo
     tr = v.get("transport", {})
@@ -521,8 +547,9 @@ def verify_tables(T, res):
                 r"\midrule"]
         for q, rec in tr.get("quadrature_convergence", {}).items():
             mc = tr.get("monte_carlo_glass_walls", {}).get(q, {})
-            rows.append(f"{q} & {rec['max_dT_vs32']:.1e} & {rec['max_dR_vs32']:.1e} & "
-                        f"{mc.get('MAE_T', np.nan):.1e} & {mc.get('max_T', np.nan):.1e}" + r" \\")
+            e = lambda x: "--" if x is None or not np.isfinite(x) else f"{x:.1e}"
+            rows.append(f"{q} & {e(rec['max_dT_vs32'])} & {e(rec['max_dR_vs32'])} & "
+                        f"{e(mc.get('MAE_T'))} & {e(mc.get('max_T'))}" + r" \\")
         rows += [r"\bottomrule", r"\end{tabular}"]
         (T / "rev_transport.tex").write_text("\n".join(rows) + "\n")
 
@@ -585,7 +612,7 @@ def macros(path, res, rows, P, R, V, families):
     for F, r in R.items():
         put(f"RevReached{roman[F]}", r["reached"], "{:d}")
         put(f"RevTwoXN{roman[F]}", r["n_targets"], "{:d}")
-    # T1H: reference = error of the generating design under the higher-fidelity model
+    # T1H: reference = error of the generating design under the alternative (model-mismatch) model
     for F in families:
         tp = res / "tasks" / f"{F}_T1H.npz"
         if tp.exists():
@@ -608,6 +635,8 @@ def macros(path, res, rows, P, R, V, families):
     if sl:
         put("RevKuwataMaxErr", 100 * max(x["kuwata"]["ext_maxrel"] for x in sl.values()))
         put("RevLegacyMaxErr", max(x["quasistatic"]["ext_maxrel"] for x in sl.values()))
+        put("RevLegacyMaxAbsErr", max(x["quasistatic"]["abs_maxrel"] for x in sl.values()))
+        put("RevKuwataMaxAbsErr", 100 * max(x["kuwata"]["abs_maxrel"] for x in sl.values()))
     qc = V.get("transport", {}).get("quadrature_convergence", {}) if V else {}
     if qc:
         put("RevQuadFourErr", qc.get("4", {}).get("max_dT_vs32", np.nan), "{:.4f}")
@@ -676,13 +705,19 @@ def run(cfg, out):
     res, out = Path(cfg["out"]), Path(out)
     (out / "tables").mkdir(parents=True, exist_ok=True)
     (out / "figs").mkdir(parents=True, exist_ok=True)
-    rows = load_rows(res, cfg)
-    if not rows:
+    all_rows = load_rows(res, cfg)
+    if not all_rows:
         say(f"no leaderboard in {res}")
         return
+    # Every table, statistic and figure below compares methods trained on the full training set. Runs of the
+    # data_efficiency grid (smaller training sets) are reported only by experiments.report's data-efficiency
+    # figure; mixing them in would average, e.g., a k-NN on 1,000 designs with one on 100,000.
+    rows = comparison_rows(all_rows)
+    say(f"{len(rows)} of {len(all_rows)} runs used for the comparison tables "
+        f"({len(all_rows) - len(rows)} data-efficiency runs excluded)")
     fams = [F for F in FAMS if F in cfg["families"]]
     T = out / "tables"
-    export(res, out, rows)
+    export(res, out, all_rows)
     P = paired(res, rows, fams, list(TASKS))
     (out / "data" / "paired_stats.json").write_text(json.dumps(P, indent=1))
     for t in ("T1", "T2X", "T2R", "T1H"):

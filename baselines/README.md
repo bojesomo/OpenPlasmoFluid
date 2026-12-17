@@ -39,7 +39,7 @@ objective pair (T_ePAR, absorbed kW/m²) for T2/T2X/T3/T4.
 
 ## The differentiable forward model (`openplasmofluid/diff`)
 
-- Mie (BHMIE) and coated-sphere (BHCOAT) series, Gans spheroids, size-dependent damping,
+- Mie (BHMIE) and coated-sphere (BHCOAT) series, Kuwata spheroids (dipole with dynamic depolarisation and radiation damping), size-dependent damping,
   Drude carriers, log-normal quadrature and the AM1.5G metrics are ported to PyTorch and
   agree with the NumPy reference to ~1e-8 (`tests/test_diff.py`); autodiff gradients agree
   with finite differences to ~1e-8.

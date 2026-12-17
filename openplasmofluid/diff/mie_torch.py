@@ -152,7 +152,7 @@ def depolarisation(r):
     return r * 0 + 1.0 / 3.0
 
 
-def spheroid(m, n_host, a_nm, aspect, wl_nm, model: str | None = None):
+def spheroid(m, n_host, a_nm, aspect, wl_nm, model: str | None = None, return_ext: bool = False):
     """Randomly oriented spheroid in the dipole limit; returns C_abs, C_sca (m^2) and g = 0.
 
     Same physics as openplasmofluid.particle.gans.spheroid: by default the Kuwata et al. (2003)
@@ -186,4 +186,8 @@ def spheroid(m, n_host, a_nm, aspect, wl_nm, model: str | None = None):
         csca = csca + k ** 4 / (6 * torch.pi) * alpha.abs() ** 2 / 3.0
     if model in ("kuwata", "mlwa"):
         cabs = cext - csca
+    else:
+        cext = cabs + csca
+    if return_ext:
+        return cabs.clamp_min(0.0), csca, torch.zeros_like(wl_nm), cext
     return cabs.clamp_min(0.0), csca, torch.zeros_like(wl_nm)

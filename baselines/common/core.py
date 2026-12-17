@@ -121,12 +121,20 @@ class Context:
                 break
         return np.array(out, int)
 
+    def mark_trained(self):
+        """Record the time from the start of the run to the end of training (v0.7.1 cost reporting): what
+        follows is search. Learned baselines call this once, after fitting their models."""
+        self.train_seconds = time.time() - self.t0
+
     def save(self, props, extra=None):
         out = Path(self.a.out)
         out.parent.mkdir(parents=True, exist_ok=True)
         backend = self.backend + (f":{self.device}" if self.device is not None else "")
         extra = dict(extra or {})
         extra.setdefault("wall_seconds", time.time() - self.t0)          # v0.7: cost reporting
+        if getattr(self, "train_seconds", None) is not None:
+            extra.setdefault("train_seconds", self.train_seconds)
+            extra.setdefault("search_seconds", extra["wall_seconds"] - self.train_seconds)
         np.savez_compressed(out, design_raw=np.stack(props), train_size=len(self.D),
                             forward_calls=int(self.forward_calls), backend=backend, **extra)
         print(f"{Path(out).name}: proposals {np.stack(props).shape} from {len(self.D)} training designs, "

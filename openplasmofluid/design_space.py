@@ -6,7 +6,7 @@ Each family is a FamilySpec. A design is stored two ways:
 Categorical columns are integer ids into the spec's material lists.
 
 Implemented: F1 (MonoSphere), F2 (CoreShell), F3A (Rods) and F3B (Plates), both on the
-quasi-static Gans tier, and F4 (Blend of up to three species, see BlendSpec).
+Kuwata dipole spheroids, and F4 (Blend of up to three species, see BlendSpec).
 """
 from __future__ import annotations
 

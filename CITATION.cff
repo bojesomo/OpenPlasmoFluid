@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use OpenPlasmoFluid, please cite the software and the accompanying article."
 title: "OpenPlasmoFluid: an open benchmark for the inverse design of plasmonic nanofluid spectral filters"
-version: 0.7.0
-date-released: "2026-12-12"
+version: 0.7.1
+date-released: "2026-12-17"
 license: Apache-2.0
 repository-code: "https://github.com/bojesomo/OpenPlasmoFluid"
 doi: "10.5281/zenodo.25124582"

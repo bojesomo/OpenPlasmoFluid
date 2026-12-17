@@ -32,6 +32,7 @@ def run(model_cls, doc, argv=None, extra_args=None, torch_cls=None):
         mod, name = torch_cls.split(":")
         model_cls = getattr(importlib.import_module(mod), name)
     model = model_cls(ctx, cond, a)
+    ctx.mark_trained()
     props = []
     for inst in ctx.inst:
         X = model.sample(cond.for_instance(ctx, inst, a.samples), ctx.rng)

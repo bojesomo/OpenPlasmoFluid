@@ -13,7 +13,7 @@ It provides:
   plus out-of-distribution splits;
 - fifteen baselines and a resumable experiment runner that reproduces every table and figure of the paper.
 
-Version 0.7.0 (physics revision 2) is the version used in the paper. The datasets, task files, proposals,
+Version 0.7.1 is the version cited in the paper. Its simulation code (physics revision 2) is that of 0.7.0, which generated all data; 0.7.1 corrects the report tables and adds tests and a reproduction check (see `CHANGELOG.md`). The datasets, task files, proposals,
 scores and verification record of the paper are archived at Zenodo (DOI in `CITATION.cff`).
 
 ## Install
@@ -34,6 +34,12 @@ bash scripts/reproduce.sh full     # the paper (several days on a 20-core workst
 ```
 
 ## Reproducing the paper
+
+**Quick check from the public archive** (about 15 minutes, no sign-in): `bash scripts/reproduce_table_entry.sh`
+downloads the F1 data, the tasks and the archived proposals from Zenodo
+([doi:10.5281/zenodo.25124583](https://doi.org/10.5281/zenodo.25124583)), runs k-NN lookup on spheres/T1 from
+scratch, re-scores the archived hybrid proposals and compares both with main Table 2.
+
 
 ```bash
 python -m experiments.run    --config experiments/configs/benchmark.yaml        # all stages, resumable
