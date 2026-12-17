@@ -13,11 +13,39 @@
 # Takes about 15 min on 8 cores (mostly the re-simulation scoring of 2,500 proposals per entry).
 set -euo pipefail
 WORK=${1:-reproduce_check}
-REC=https://zenodo.org/records/25124583/files
+RECORD=25124583
 mkdir -p "$WORK" && cd "$WORK"
-for f in data_F1.zip tasks.zip runs.zip; do
-  [ -f "$f" ] || curl -fL --retry 3 -o "$f" "$REC/$f?download=1"
-done
+# Download through Zenodo's files API (the /records/.../files/...?download=1 web links can answer 403 to
+# scripted clients). Files already present (e.g. downloaded by hand in a browser) are not fetched again.
+python - "$RECORD" data_F1.zip tasks.zip runs.zip <<'PY'
+import json, os, sys, urllib.request
+record, wanted = sys.argv[1], sys.argv[2:]
+UA = {"User-Agent": "Mozilla/5.0 (OpenPlasmoFluid reproduce_table_entry.sh)", "Accept": "application/json"}
+missing = [f for f in wanted if not os.path.exists(f)]
+if not missing:
+    sys.exit(0)
+try:
+    with urllib.request.urlopen(urllib.request.Request(f"https://zenodo.org/api/records/{record}", headers=UA),
+                                timeout=60) as r:
+        files = {f["key"]: f for f in json.load(r)["files"]}
+except Exception as e:
+    sys.exit(f"Could not read the Zenodo record {record}: {e}\nDownload {', '.join(missing)} by hand from "
+             f"https://zenodo.org/records/{record} into {os.getcwd()} and run this script again.")
+for name in missing:
+    if name not in files:
+        sys.exit(f"{name} is not in the record; files there: {', '.join(sorted(files))}")
+    url = files[name]["links"].get("content") or files[name]["links"]["self"]
+    print(f"downloading {name} ({files[name]['size'] / 1e6:.0f} MB)", flush=True)
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA["User-Agent"]})
+        with urllib.request.urlopen(req, timeout=600) as r, open(name + ".part", "wb") as out:
+            while chunk := r.read(1 << 20):
+                out.write(chunk)
+        os.replace(name + ".part", name)
+    except Exception as e:
+        sys.exit(f"Download of {name} failed: {e}\nDownload it by hand from https://zenodo.org/records/{record} "
+                 f"into {os.getcwd()} and run this script again.")
+PY
 unzip -qn data_F1.zip && unzip -qn tasks.zip tasks/F1_T1.npz && unzip -qn runs.zip runs/F1_T1_hybrid_s0.npz
 mkdir -p check
 
