@@ -14,6 +14,9 @@
 set -euo pipefail
 WORK=${1:-reproduce_check}
 RECORD=25124583
+# the baselines/evaluate/tasks modules live in the repository root, not in the installed package
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+export PYTHONPATH="$REPO${PYTHONPATH:+:$PYTHONPATH}"
 mkdir -p "$WORK" && cd "$WORK"
 # Download through Zenodo's files API (the /records/.../files/...?download=1 web links can answer 403 to
 # scripted clients). Files already present (e.g. downloaded by hand in a browser) are not fetched again.
