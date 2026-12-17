@@ -509,7 +509,7 @@ def verify_tables(T, res):
     def esc(s):   # escape text, leave $...$ math alone
         parts = str(s).split("$")
         return "$".join(q if i % 2 else q.replace("&", r"\&").replace("_", r"\_").replace("%", r"\%")
-                        for i, q in enumerate(parts))
+                        .replace("^", r"\textasciicircum{}") for i, q in enumerate(parts))
     # optical constants provenance
     rows = [r"\begin{tabular}{p{1.4cm}p{3.6cm}p{1.9cm}p{6.2cm}}", r"\toprule",
             r"Material & Source & Range (nm) & Interpolation and extrapolation \\", r"\midrule"]
