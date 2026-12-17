@@ -1,13 +1,13 @@
 {
   "title": "OpenPlasmoFluid: code of the plasmonic nanofluid inverse-design benchmark",
   "upload_type": "software",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "license": "Apache-2.0",
   "creators": [
     {"name": "Bojesomo, Alabi", "affiliation": "Mechanical & Aerospace Engineering Department, United Arab Emirates University"},
     {"name": "Said, Zafar", "affiliation": "Mechanical & Aerospace Engineering Department, United Arab Emirates University"}
   ],
   "keywords": ["inverse design", "plasmonic nanofluids", "benchmark", "spectral splitting", "greenhouse", "differentiable physics"],
-  "description": "<p>Source code of OpenPlasmoFluid 0.7.0 (physics revision 2): the forward model of plasmonic nanofluid spectral filters, its differentiable PyTorch twin, data generation for five design families, task builders, fifteen inverse-design baselines, re-simulation scoring, the resumable experiment runner, verification checks and the report that produces every table and figure of the accompanying article.</p><p>The datasets, task files, proposals, scores and verification record of the study are archived in a separate Zenodo data record (CC BY 4.0).</p>",
+  "description": "<p>Source code of OpenPlasmoFluid 0.7.1 (physics revision 2; the simulation code is that of 0.7.0, which generated the data): the forward model of plasmonic nanofluid spectral filters, its differentiable PyTorch twin, data generation for five design families, task builders, fifteen inverse-design baselines, re-simulation scoring, the resumable experiment runner, verification checks and the report that produces every table and figure of the accompanying article.</p><p>The datasets, task files, proposals, scores and verification record of the study are archived in a separate Zenodo data record (CC BY 4.0).</p>",
   "notes": "Reproduce the study with experiments/configs/benchmark.yaml; pinned environments in requirements-lock.txt and environment.yml."
 }

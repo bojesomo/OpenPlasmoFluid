@@ -13,7 +13,7 @@ It provides:
   plus out-of-distribution splits;
 - fifteen baselines and a resumable experiment runner that reproduces every table and figure of the paper.
 
-Version 0.7.0 (physics revision 2) is the version used in the paper. The datasets, task files, proposals,
+Version 0.7.1 is the version cited in the paper. Its simulation code (physics revision 2) is that of 0.7.0, which generated all data; 0.7.1 corrects the report tables and adds tests and a reproduction check (see `CHANGELOG.md`). The datasets, task files, proposals,
 scores and verification record of the paper are archived at Zenodo (DOI in `CITATION.cff`).
 
 ## Install
